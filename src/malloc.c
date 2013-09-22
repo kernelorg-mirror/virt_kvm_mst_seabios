@@ -12,7 +12,7 @@
 #include "output.h" // dprintf
 #include "stacks.h" // wait_preempt
 #include "std/optionrom.h" // OPTION_ROM_ALIGN
-#include "string.h" // memset
+#include "string.h" // memset, memcmp
 
 // Information on a reserved area.
 struct allocinfo_s {
@@ -271,6 +271,23 @@ _free(void *data)
     freeSpace(info);
     freeSpace(&detail->detailinfo);
     return 0;
+}
+
+// Find the data block in zone matching a given pattern.
+void *malloc_find_fseg_pattern(void *pattern, unsigned pattern_size)
+{
+    extern u8 zonefseg_start[], zonefseg_end[];
+    unsigned space = zonefseg_end - zonefseg_start;
+    int off;
+
+    if (space < pattern_size)
+        return NULL;
+
+    for (off = 0; off < space - pattern_size; ++off) {
+        if (!memcmp(zonefseg_start + off, pattern, pattern_size))
+            return zonefseg_start + off;
+    }
+    return NULL;
 }
 
 // Find the amount of free space in a given zone.
