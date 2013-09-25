@@ -235,7 +235,7 @@ menu "Hardware support"
         help
             Support USB EHCI controllers.
     config USB_XHCI
-        depends on USB && QEMU_HARDWARE
+        depends on USB && QEMU_HARDWARE && !QEMU_128K
         bool "USB XHCI controllers"
         default y
         help
