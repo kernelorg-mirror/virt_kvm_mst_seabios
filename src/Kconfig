@@ -6,18 +6,32 @@ menu "General Features"
 
 choice
     prompt "Build Target"
-    default QEMU
+    default QEMU_256K
 
     config COREBOOT
         bool "Build for coreboot"
         help
             Configure as a coreboot payload.
 
-    config QEMU
-        bool "Build for QEMU/Xen/KVM/Bochs"
+    config QEMU_128K
+        bool "Build 128K binary for legacy QEMU/Xen/KVM/Bochs"
+        select QEMU
         select QEMU_HARDWARE
         help
             Configure for an emulated machine (QEMU, Xen, KVM, or Bochs).
+            Select this option to generate smaller BIOS, disabling
+            some features to fit within 128Kbyte memory buffer used
+            by QEMU 1.6 and earlier.
+
+    config QEMU_256K
+        bool "Build 256K binary for QEMU/Xen/KVM/Bochs"
+        select QEMU
+        select QEMU_HARDWARE
+        help
+            Configure for an emulated machine (QEMU, Xen, KVM, or Bochs).
+            Select this option to generate a bigger (up to 256Kbyte), more
+            full-featured BIOS, enabling more features useful for QEMU 1.7 and
+            newer.
 
     config CSM
        bool "Build as Compatibilty Support Module for EFI BIOS"
@@ -26,6 +40,10 @@ choice
            module (CSM) to provide legacy BIOS services.
 
 endchoice
+
+    config QEMU
+        bool
+        default n
 
     config QEMU_HARDWARE
         bool "Support hardware found on emulators (QEMU/Xen/KVM/Bochs)" if !QEMU
