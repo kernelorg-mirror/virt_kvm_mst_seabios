@@ -444,7 +444,7 @@ menu "BIOS Tables"
             If unsure, say Y.
     config FW_ROMFILE_LOAD
         bool "Load BIOS tables from ROM files"
-        depends on QEMU_HARDWARE
+        depends on QEMU_HARDWARE && !QEMU_128K
         default y
         help
             Support loading BIOS firmware tables from ROM files.
